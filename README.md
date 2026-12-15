@@ -127,7 +127,7 @@ http://localhost:8080
 
 ## Deployment with GitHub Actions
 
-Pushing to `main` builds the application image, publishes it to GitHub Container Registry, and deploys the app and MySQL containers on the repository's self-hosted Linux runner. The runner must be the target VM and have Docker Engine and Docker Compose v2 available.
+Pushing to `main` runs three stages: Maven compile (`build`), Docker image build and publish to GitHub Container Registry (`package`), then app/MySQL Compose deployment (`deploy`) on the repository's self-hosted Linux runner. The runner must be the target VM and have Docker Engine and Docker Compose v2 available.
 
 Add these repository Actions secrets:
 
