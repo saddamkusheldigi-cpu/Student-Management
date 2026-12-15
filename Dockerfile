@@ -14,7 +14,7 @@ RUN mvn clean package -DskipTests
 # ==========================================
 # STAGE 2: Create lightweight production image
 # ==========================================
-FROM eclipse-temurin:17-jre-jammy
+FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 
 # Copy only the built jar file from the builder stage
