@@ -125,6 +125,17 @@ Application URL:
 http://localhost:8080
 ```
 
+## Deployment with GitHub Actions
+
+Pushing to `main` builds the application image, publishes it to GitHub Container Registry, and deploys the app and MySQL containers on the repository's self-hosted Linux runner. The runner must be the target VM and have Docker Engine and Docker Compose v2 available.
+
+Add these repository Actions secrets:
+
+* `MYSQL_APP_PASSWORD`
+* `MYSQL_ROOT_PASSWORD`
+
+The application is exposed on port `8080`. MySQL is only reachable by the application over Docker's internal network, and its data persists in the `mysql_data` volume.
+
 ## 👤 Default Admin User
 
 ```text

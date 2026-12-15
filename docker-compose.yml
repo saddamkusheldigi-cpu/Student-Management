@@ -1,39 +1,36 @@
-version: '3.8'
-
 services:
   mysql-db:
     image: mysql:8.0
     container_name: student_mysql_container
     environment:
       MYSQL_DATABASE: studentdb
-      MYSQL_ROOT_PASSWORD: rootpassword
-    ports:
-      - "3306:3306"
+      MYSQL_USER: student_app
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in GitHub Actions secrets}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in GitHub Actions secrets}
     volumes:
       - mysql_data:/var/lib/mysql
-    networks:
-      - app-net
-    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
 
   spring-app:
-    build: .
+    image: ${GHCR_IMAGE:?GHCR_IMAGE is required}
     container_name: student_App
     ports:
       - "8080:8080"
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-db:3306/studentdb?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-      - SPRING_DATASOURCE_USERNAME=root
-      - SPRING_DATASOURCE_PASSWORD=rootpassword
-      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql-db:3306/studentdb?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
+      SPRING_DATASOURCE_USERNAME: student_app
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in GitHub Actions secrets}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
     depends_on:
-      - mysql-db
-    networks:
-      - app-net
-    restart: always
+      mysql-db:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   mysql_data:
-
-networks:
-  app-net:
-    driver: bridge
